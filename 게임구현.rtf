@@ -1,0 +1,714 @@
+{\rtf1\ansi\ansicpg949\cocoartf2867
+\cocoatextscaling0\cocoaplatform0{\fonttbl\f0\fswiss\fcharset0 Helvetica;}
+{\colortbl;\red255\green255\blue255;}
+{\*\expandedcolortbl;;}
+\paperw11900\paperh16840\margl1440\margr1440\vieww11520\viewh8400\viewkind0
+\pard\tx720\tx1440\tx2160\tx2880\tx3600\tx4320\tx5040\tx5760\tx6480\tx7200\tx7920\tx8640\pardirnatural\partightenfactor0
+
+\f0\fs24 \cf0 <!DOCTYPE html>\
+<html lang="ko">\
+<head>\
+<meta charset="UTF-8">\
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">\
+<meta name="apple-mobile-web-app-capable" content="yes">\
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">\
+<title>\uc0\u47560 \u49828 \u53552  \u47560 \u51064 \u46300  42\u44592  \u44032 \u52824  \u53664 \u53360  GAME</title>\
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\
+<style>\
+/* \uc0\u54256 \u53944  \u48143  \u44592 \u48376  \u49444 \u51221  */\
+* \{ margin: 0; padding: 0; box-sizing: border-box; \}\
+body \{\
+font-family: -apple-system, BlinkMacSystemFont, 'Pretendard', 'Segoe UI', sans-serif;\
+background: #fcfcfc;\
+min-height: 100vh;\
+padding: 20px;\
+color: #333;\
+overflow-x: hidden;\
+position: relative;\
+\}\
+\
+/* \uc0\u55357 \u56613  3D \u50752 \u51060 \u50612 \u54532 \u47112 \u51076  \u48176 \u44221  */\
+.background-wireframe \{\
+position: fixed;\
+top: 0; left: 0; width: 100%; height: 100%;\
+z-index: -1;\
+pointer-events: none;\
+overflow: hidden;\
+\}\
+.geo-shape \{\
+position: absolute;\
+border: 2px solid rgba(100, 100, 255, 0.2);\
+background: transparent;\
+animation: rotate3d 20s infinite linear;\
+\}\
+.shape-tri \{\
+top: 10%; left: -5%; width: 400px; height: 400px;\
+border-radius: 30px; border: 2px solid rgba(66, 133, 244, 0.15);\
+transform: rotate(45deg); animation: floatRotate 25s infinite linear;\
+\}\
+.shape-hex \{\
+bottom: 5%; right: -10%; width: 350px; height: 350px;\
+border: 2px solid rgba(233, 30, 99, 0.15); border-radius: 50%;\
+animation: floatRotate 30s infinite reverse linear;\
+\}\
+.shape-cube \{\
+top: 30%; right: 15%; width: 100px; height: 100px;\
+border: 2px solid rgba(156, 39, 176, 0.25);\
+transform: rotate(15deg); animation: floatObj 8s infinite ease-in-out;\
+\}\
+.shape-cube-2 \{\
+bottom: 25%; left: 10%; width: 80px; height: 80px;\
+border: 2px solid rgba(0, 188, 212, 0.25);\
+animation: floatObj 10s infinite ease-in-out 1s;\
+\}\
+@keyframes floatRotate \{\
+0% \{ transform: rotate(0deg) translate(0, 0); \}\
+50% \{ transform: rotate(180deg) translate(30px, 30px); \}\
+100% \{ transform: rotate(360deg) translate(0, 0); \}\
+\}\
+@keyframes floatObj \{\
+0%, 100% \{ transform: translateY(0) rotate(0deg); \}\
+50% \{ transform: translateY(-40px) rotate(20deg); \}\
+\}\
+.line-grid \{\
+position: absolute; top: 0; left: 0; width: 100%; height: 100%;\
+background-image: linear-gradient(rgba(0,0,0,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(0,0,0,0.03) 1px, transparent 1px);\
+background-size: 50px 50px; z-index: -2;\
+\}\
+\
+.container \{ max-width: 1000px; margin: 0 auto; padding-bottom: 80px; \}\
+\
+/* \uc0\u54756 \u45908  */\
+.header \{ text-align: center; margin-bottom: 30px; position: relative; \}\
+.header h1 \{\
+font-size: 2.4em; margin-bottom: 10px; color: #111; font-weight: 900; letter-spacing: -1px;\
+background: -webkit-linear-gradient(45deg, #1a237e, #0d47a1);\
+-webkit-background-clip: text; -webkit-text-fill-color: transparent;\
+\}\
+.header-btns \{ display: flex; justify-content: center; gap: 10px; margin-top: 15px; \}\
+.header-btn \{\
+background: white; border: 1px solid #e0e0e0; color: #555;\
+padding: 8px 18px; border-radius: 30px; cursor: pointer;\
+font-weight: 600; font-size: 0.85em; transition: 0.2s;\
+box-shadow: 0 2px 5px rgba(0,0,0,0.05);\
+\}\
+.header-btn:hover \{ background: #f5f5f5; color: #1a237e; border-color: #1a237e; \}\
+\
+/* \uc0\u52852 \u46300  \u44277 \u53685  (\u44544 \u47000 \u49828 \u47784 \u54588 \u51608 ) */\
+.card, .level-card, .pending-card, .ecosystem-card, .user-selection-card, .modal-card \{\
+background: rgba(255, 255, 255, 0.75);\
+backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px);\
+border: 1px solid rgba(255, 255, 255, 0.8);\
+border-radius: 24px;\
+box-shadow: 0 10px 40px rgba(0, 0, 0, 0.05);\
+\}\
+\
+/* \uc0\u49373 \u53468 \u44228  \u52852 \u46300  */\
+.ecosystem-card \{ background: white; color: #333; padding: 30px; text-align: center; margin-bottom: 25px; border-left: 5px solid #1a237e; \}\
+.eco-title \{ font-size: 0.9em; color: #666; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; \}\
+.eco-value \{ font-size: 3em; font-weight: 800; color: #1a237e; letter-spacing: -1px; \}\
+.eco-target \{ font-size: 0.9em; color: #888; margin-top: 10px; background: #f5f5f5; padding: 5px 15px; border-radius: 20px; display: inline-block; \}\
+\
+/* \uc0\u47700 \u51064  \u44536 \u47532 \u46300  */\
+.main-grid \{ display: grid; grid-template-columns: 1fr 1.5fr 1fr; gap: 20px; \}\
+.card \{ padding: 30px; \}\
+.card h2 \{ color: #111; margin-bottom: 25px; font-size: 1.3em; font-weight: 800; display: flex; align-items: center; gap: 10px; \}\
+\
+/* \uc0\u47112 \u48296  \u52852 \u46300  */\
+.level-card \{ text-align: center; padding: 30px 20px; \}\
+.level-emoji \{ font-size: 4.5em; margin: 10px 0 15px; \}\
+.level-name \{ font-size: 1.8em; font-weight: 800; margin-bottom: 5px; color: #333; \}\
+.level-badge \{ background: #f0f2f5; color: #555; padding: 6px 12px; border-radius: 8px; font-size: 0.85em; font-weight: 700; \}\
+.level-progress-bg \{ background: #eee; height: 8px; border-radius: 4px; margin: 25px 0 10px; overflow: hidden; \}\
+.level-progress-bar \{ height: 100%; background: #1a237e; width: 0%; transition: width 1s; border-radius: 4px; \}\
+\
+/* \uc0\u48120 \u49496  */\
+.mission-box \{ margin-top: 25px; text-align: left; \}\
+.mission-item \{ margin-bottom: 15px; \}\
+.mission-label \{ font-size: 0.85em; color: #666; display: flex; justify-content: space-between; margin-bottom: 6px; font-weight: 600; \}\
+.mission-bar-bg \{ height: 6px; background: #f0f0f0; border-radius: 3px; overflow: hidden; \}\
+.mission-bar-fill \{ height: 100%; background: #4caf50; width: 0%; transition: width 1s; \}\
+.mission-weekly .mission-bar-fill \{ background: #ff9800; \}\
+\
+/* \uc0\u45824 \u44592  \u53664 \u53360  */\
+.pending-card \{ background: #fff8e1; border: 1px solid #ffecb3; text-align: center; padding: 25px; \}\
+.pending-amount \{ font-size: 2.2em; font-weight: 800; color: #f57c00; margin: 10px 0; \}\
+\
+/* \uc0\u48260 \u53948  */\
+.btn \{ width: 100%; padding: 16px; border-radius: 12px; border: none; font-size: 1em; font-weight: 700; cursor: pointer; transition: 0.2s; \}\
+.btn-primary \{\
+background: linear-gradient(135deg, #1a237e, #0d47a1); color: white;\
+box-shadow: 0 8px 20px rgba(26, 35, 126, 0.3);\
+\}\
+.btn-primary:hover \{ transform: translateY(-2px); box-shadow: 0 12px 25px rgba(26, 35, 126, 0.4); \}\
+.btn-receive \{ background: #f57c00; color: white; \}\
+.btn-receive:hover \{ background: #ef6c00; transform: translateY(-2px); box-shadow: 0 5px 15px rgba(245, 124, 0, 0.2); \}\
+.btn-receive:disabled \{ background: #e0e0e0; color: #999; cursor: not-allowed; transform: none; box-shadow: none; \}\
+\
+/* \uc0\u54268  */\
+.form-group \{ margin-bottom: 20px; \}\
+.form-label \{ display: block; font-size: 0.9em; color: #666; margin-bottom: 8px; font-weight: 600; \}\
+.amount-grid \{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; \}\
+.amount-btn \{ padding: 12px; border: 1px solid #eee; background: white; border-radius: 10px; cursor: pointer; font-weight: 600; color: #555; transition: 0.2s; \}\
+.amount-btn:hover \{ background: #f5f5f5; border-color: #ccc; \}\
+.amount-btn.selected \{ background: #1a237e; color: white; border-color: #1a237e; \}\
+input[type="number"], textarea \{ width: 100%; padding: 14px; border-radius: 10px; border: 1px solid #e0e0e0; background: #fff; font-size: 0.95em; font-family: inherit; transition: 0.2s; \}\
+input:focus, textarea:focus \{ border-color: #1a237e; outline: none; \}\
+\
+/* \uc0\u46300 \u47213 \u45796 \u50868  */\
+.dropdown-wrapper \{ position: relative; z-index: 50; \}\
+.dropdown-btn \{\
+width: 100%; padding: 14px; border-radius: 10px; border: 1px solid #e0e0e0;\
+background: #fff; font-size: 0.95em; font-family: inherit; cursor: pointer;\
+display: flex; justify-content: space-between; align-items: center;\
+\}\
+.dropdown-btn:hover \{ border-color: #1a237e; \}\
+.dropdown-list \{\
+position: absolute; top: 105%; left: 0; right: 0; background: #fff; border: 1px solid #eee;\
+border-radius: 12px; margin-top: 0; max-height: 250px; overflow-y: auto; z-index: 1000;\
+display: none; box-shadow: 0 10px 30px rgba(0,0,0,0.15);\
+\}\
+.dropdown-list.show \{ display: block; \}\
+.dropdown-item \{ padding: 15px; border-bottom: 1px solid #f9f9f9; cursor: pointer; font-size: 0.95em; transition: 0.1s; \}\
+.dropdown-item:last-child \{ border-bottom: none; \}\
+.dropdown-item:hover \{ background: #f0f2f5; color: #1a237e; font-weight: 600; \}\
+\
+/* \uc0\u47021 \u53433  \u53485  */\
+.rank-tabs \{ display: flex; gap: 0; margin-bottom: 20px; border-bottom: 2px solid #eee; \}\
+.rank-tab \{ flex: 1; padding: 12px; border: none; background: none; cursor: pointer; font-weight: 600; color: #999; font-size: 0.95em; position: relative; \}\
+.rank-tab.active \{ color: #1a237e; \}\
+.rank-tab.active::after \{ content: ''; position: absolute; bottom: -2px; left: 0; width: 100%; height: 2px; background: #1a237e; \}\
+.rank-list \{ max-height: 400px; overflow-y: auto; \}\
+.rank-item \{ display: flex; justify-content: space-between; padding: 12px 5px; border-bottom: 1px solid #f5f5f5; align-items: center; \}\
+.rank-medal \{ margin-right: 10px; font-size: 1.2em; width: 25px; text-align: center; \}\
+\
+/* \uc0\u47784 \u45804  (\u50504 \u45236 \u52285 ) */\
+.modal-overlay \{ position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); backdrop-filter: blur(8px); z-index: 9999; display: none; align-items: center; justify-content: center; \}\
+.modal-card \{ width: 90%; max-width: 450px; padding: 40px 30px; text-align: left; background: rgba(255, 255, 255, 0.95); \}\
+.notice-title \{ color: #1a237e; font-size: 1.6em; font-weight: 900; margin-bottom: 25px; text-align: center; \}\
+.notice-list \{ list-style: none; padding: 0; \}\
+.notice-list li \{ margin-bottom: 15px; font-size: 1em; line-height: 1.6; color: #444; position: relative; padding-left: 25px; \}\
+.notice-list li::before \{ content: "\uc0\u10004 "; color: #1a237e; position: absolute; left: 0; top: 2px; font-weight: bold; font-size: 1.1em; \}\
+.close-modal \{ position: absolute; top: 20px; right: 25px; font-size: 28px; cursor: pointer; color: #ccc; transition: 0.2s; \}\
+.close-modal:hover \{ color: #1a237e; \}\
+\
+/* \uc0\u44288 \u47532 \u51088  */\
+.admin-section \{ margin-top: 40px; padding: 20px; background: transparent; border: 1px dashed #ccc; border-radius: 15px; text-align: center; \}\
+.admin-btn \{ padding: 8px 16px; border-radius: 8px; font-weight: 600; border: none; margin: 5px; cursor: pointer; font-size: 0.85em; \}\
+\
+@media (max-width: 768px) \{\
+.main-grid \{ grid-template-columns: 1fr; \}\
+.amount-grid \{ grid-template-columns: repeat(4, 1fr); \}\
+.header h1 \{ font-size: 1.8em; \}\
+\}\
+\
+/* \uc0\u50976 \u51200  \u49440 \u53469  \u48143  \u46300 \u47213 \u45796 \u50868  */\
+.user-selection \{ display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; padding: 10px; \}\
+.user-select-card \{\
+background: white; border: 1px solid #eee; padding: 15px;\
+border-radius: 15px; width: calc(50% - 10px); cursor: pointer;\
+text-align: center; transition: 0.2s; box-shadow: 0 2px 5px rgba(0,0,0,0.05);\
+position: relative;\
+\}\
+.user-select-card:hover, .user-select-card.selected \{ border-color: #1a237e; background: #f5f5f5; \}\
+\
+/* \uc0\u55357 \u56613  \u49325 \u51228  \u48260 \u53948  \u49828 \u53440 \u51068  */\
+.delete-btn \{\
+position: absolute; top: -8px; right: -8px;\
+background: #e53935; color: white; width: 24px; height: 24px;\
+border-radius: 50%; font-size: 14px; line-height: 24px;\
+text-align: center; cursor: pointer; transition: 0.2s;\
+box-shadow: 0 3px 6px rgba(0,0,0,0.2);\
+z-index: 10; font-weight: bold;\
+\}\
+.delete-btn:hover \{ background: #b71c1c; transform: scale(1.1); \}\
+\
+/* \uc0\u44288 \u47532  \u48260 \u53948  \u49828 \u53440 \u51068  */\
+.manage-btn \{\
+background: none; border: none; color: #999; font-size: 0.8em; cursor: pointer;\
+padding: 5px 10px; border-radius: 5px; transition: 0.2s;\
+\}\
+.manage-btn:hover \{ background: #f0f0f0; color: #333; \}\
+.manage-btn.active \{ color: #e65100; font-weight: bold; \}\
+</style>\
+</head>\
+<body>\
+\
+<div class="background-wireframe">\
+<div class="line-grid"></div>\
+<div class="geo-shape shape-tri"></div>\
+<div class="geo-shape shape-hex"></div>\
+<div class="geo-shape shape-cube"></div>\
+<div class="geo-shape shape-cube-2"></div>\
+</div>\
+\
+<div id="loginScreen" style="position: fixed; top:0; left:0; width:100%; height:100%; z-index:9000; display:flex; flex-direction:column; align-items:center; justify-content:center; overflow-y:auto; background:rgba(255,255,255,0.1); backdrop-filter:blur(5px);">\
+<div style="width:90%; max-width:500px; text-align:center; padding:20px;">\
+<h1 style="color:#1a237e; margin-bottom:10px; font-weight:900; text-shadow: 2px 2px 4px rgba(255,255,255,0.8);">\uc0\u47560 \u49828 \u53552  \u47560 \u51064 \u46300  42\u44592 <br>\u44032 \u52824  \u53664 \u53360  GAME</h1>\
+<p style="color:#333; margin-bottom:30px; font-weight:700; text-shadow: 1px 1px 2px rgba(255,255,255,0.8);">\uc0\u45817 \u49888 \u51032  \u44032 \u52824 \u47484  \u51613 \u47749 \u54616 \u44256  \u51064 \u51221 \u48155 \u51004 \u49464 \u50836 !</p>\
+\
+<div id="userListArea" class="user-selection-card" style="background:rgba(255,255,255,0.9); padding:30px; border-radius:24px; box-shadow:0 20px 50px rgba(0,0,0,0.1);">\
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">\
+<h3 style="margin:0;">\uc0\u55357 \u56420  \u52280 \u44032 \u51088  \u49440 \u53469 </h3>\
+<button class="manage-btn" id="adminToggleBtn" onclick="toggleAdminMode()">\uc0\u9881 \u65039  \u44288 \u47532 </button>\
+</div>\
+<div id="userGrid" class="user-selection"></div>\
+<button class="btn btn-primary" id="startBtn" onclick="startGame()" disabled style="margin-top:25px;">\uc0\u49440 \u53469 \u54620  \u44228 \u51221 \u51004 \u47196  \u49884 \u51089 </button>\
+<p style="margin-top:20px; font-size:0.9em; color:#666; cursor:pointer; text-decoration:underline;" onclick="toggleRegister()">\uc0\u10133  \u45236  \u51060 \u47492 \u51060  \u50630 \u45208 \u50836 ? \u49352 \u47196  \u46321 \u47197 \u54616 \u44592 </p>\
+</div>\
+\
+<div id="registerArea" class="user-selection-card" style="background:rgba(255,255,255,0.9); padding:30px; border-radius:24px; box-shadow:0 20px 50px rgba(0,0,0,0.1); display:none;">\
+<h3 style="margin-bottom:20px;">\uc0\u10024  \u49352  \u52280 \u44032 \u51088  \u46321 \u47197 </h3>\
+<input type="text" id="regName" placeholder="\uc0\u51060 \u47492  (\u50696 : \u44608 \u49457 \u51109 )" style="width:100%; padding:15px; border:1px solid #ddd; border-radius:12px; margin-bottom:10px;">\
+<input type="text" id="regProduct" placeholder="\uc0\u51228 \u44277  \u44032 \u52824  (\u50696 : \u44557 \u51221  \u50640 \u45320 \u51648 )" style="width:100%; padding:15px; border:1px solid #ddd; border-radius:12px; margin-bottom:20px;">\
+<button class="btn btn-primary" onclick="registerUser()">\uc0\u46321 \u47197 \u54616 \u44256  \u49884 \u51089 </button>\
+<p style="margin-top:20px; font-size:0.9em; color:#666; cursor:pointer;" onclick="toggleRegister()">\uc0\u55357 \u56601  \u46028 \u50500 \u44032 \u44592 </p>\
+</div>\
+</div>\
+</div>\
+\
+<div id="gameScreen" class="container" style="display:none;">\
+<div class="header">\
+<h1>\uc0\u47560 \u49828 \u53552  \u47560 \u51064 \u46300  42\u44592  \u44032 \u52824  \u53664 \u53360 </h1>\
+<div class="header-btns">\
+<button class="header-btn" onclick="openGuide()">\uc0\u55357 \u56534  \u44172 \u51076  \u44032 \u51060 \u46300 </button>\
+<button class="header-btn" onclick="logout()">\uc0\u55357 \u56595  \u47196 \u44536 \u50500 \u50883 </button>\
+</div>\
+</div>\
+\
+<div class="ecosystem-card">\
+<div class="eco-title">\uc0\u55356 \u57103  \u47560 \u49828 \u53552  \u47560 \u51064 \u46300  42\u44592  \u49373 \u53468 \u44228  \u52509  \u50976 \u53685 \u47049 </div>\
+<div class="eco-value" id="totalEcosystem">0\uc0\u47564 \u50896 </div>\
+<div class="eco-target">\uc0\u55356 \u57263  \u47785 \u54364 : 3\u52380 \u47564  \u50896  \u45804 \u49457 \u44620 \u51648  <span id="remainTarget">0</span>\u47564 \u50896  \u45224 \u51020 </div>\
+</div>\
+\
+<div class="main-grid">\
+<div>\
+<div class="card level-card">\
+<div class="level-emoji" id="myEmoji">\uc0\u55356 \u57137 </div>\
+<div class="level-name" id="myName">\uc0\u51060 \u47492 </div>\
+<span class="level-badge" id="myLevel">Lv.1 \uc0\u49352 \u49913 </span>\
+<div class="level-progress-bg">\
+<div class="level-progress-bar" id="expBar"></div>\
+</div>\
+<div style="font-size:0.85em; color:#888;" id="nextLevelText">\uc0\u45796 \u51020  \u47112 \u48296 \u44620 \u51648  100\u47564 \u50896 </div>\
+<div class="mission-box">\
+<div class="mission-item">\
+<div class="mission-label"><span>\uc0\u55357 \u56517  \u50724 \u45720  \u47785 \u54364  (5\u47564 )</span><span id="dailyText">0%</span></div>\
+<div class="mission-bar-bg"><div class="mission-bar-fill" id="dailyBar"></div></div>\
+</div>\
+<div class="mission-item mission-weekly">\
+<div class="mission-label"><span>\uc0\u55357 \u56518  \u51452 \u44036  \u47785 \u54364  (35\u47564 )</span><span id="weeklyText">0%</span></div>\
+<div class="mission-bar-bg"><div class="mission-bar-fill" id="weeklyBar"></div></div>\
+</div>\
+</div>\
+</div>\
+\
+<div class="card pending-card" style="margin-top:15px;">\
+<h3 style="color:#e65100; font-size:1em;">\uc0\u55357 \u56496  \u48155 \u44592  \u45824 \u44592 </h3>\
+<div class="pending-amount" id="pendingAmount">0\uc0\u47564 \u50896 </div>\
+<div id="pendingList" style="text-align:left; font-size:0.85em; color:#666; margin-bottom:15px; max-height:100px; overflow-y:auto;"></div>\
+<button class="btn btn-receive" id="receiveBtn" onclick="receiveAll()" disabled>\uc0\u55357 \u56911  \u44048 \u49324 \u55176  \u48155 \u44592 </button>\
+</div>\
+</div>\
+\
+<div class="card">\
+<h2>\uc0\u55356 \u57217  \u44032 \u52824  \u51064 \u51221  \u53664 \u53360  \u48156 \u54665 </h2>\
+<p style="font-size:0.9em; color:#666; margin-bottom:20px;">\uc0\u51473 \u50521 \u51008 \u54665 \u52376 \u47100  \u49888 \u45208 \u44172  \u44032 \u52824 \u47484  \u48156 \u54665 \u54616 \u49464 \u50836 ! (1\u54924  \u52572 \u45824  10\u47564 \u50896 )</p>\
+<form onsubmit="issueToken(event)">\
+<div class="form-group">\
+<label class="form-label">\uc0\u45572 \u44396 \u51032  \u44032 \u52824 \u47484  \u51064 \u51221 \u54616 \u45208 \u50836 ?</label>\
+<input type="hidden" id="targetUserId">\
+<div class="dropdown-wrapper">\
+<div class="dropdown-btn" onclick="toggleDropdown()">\
+<span id="targetName">\uc0\u49440 \u53469 \u54616 \u49464 \u50836 </span> <span>\u9660 </span>\
+</div>\
+<div class="dropdown-list" id="userDropdown"></div>\
+</div>\
+</div>\
+<div class="form-group">\
+<label class="form-label">\uc0\u44552 \u50529  \u49440 \u53469  (\u47564 \u50896 )</label>\
+<div class="amount-grid">\
+<div class="amount-btn" onclick="selectAmount(3)">3\uc0\u47564 </div>\
+<div class="amount-btn" onclick="selectAmount(5)">5\uc0\u47564 </div>\
+<div class="amount-btn" onclick="selectAmount(7)">7\uc0\u47564 </div>\
+<div class="amount-btn" onclick="selectAmount(10)">10\uc0\u47564 </div>\
+</div>\
+<input type="number" id="customAmount" placeholder="\uc0\u51649 \u51217  \u51077 \u47141  (\u52572 \u45824  10)" style="margin-top:10px;">\
+</div>\
+<div class="form-group">\
+<label class="form-label">\uc0\u50612 \u46500  \u51216 \u51060  \u54988 \u47469 \u54664 \u45208 \u50836 ? (\u52845 \u52268  \u47540 \u47112 \u51060 )</label>\
+<textarea id="message" placeholder="\uc0\u47700 \u51060 \u53944 \u51032  \u48731 \u45208 \u45716  \u51109 \u51216 , \u49704 \u51008  \u44032 \u45733 \u49457 \u51012  \u52286 \u50500  \u52845 \u52268 \u54644 \u51452 \u49464 \u50836 ! \u10024 " style="height:80px; resize:none;"></textarea>\
+</div>\
+<button type="submit" class="btn btn-primary">\uc0\u55358 \u56985  \u53664 \u53360  \u48156 \u54665 \u54616 \u44592 </button>\
+</form>\
+</div>\
+\
+<div class="card">\
+<h2>\uc0\u55356 \u57286  \u44592 \u50668  \u49692 \u50948 </h2>\
+<div class="rank-tabs">\
+<button class="rank-tab active" onclick="switchTab('weekly')" id="tab-weekly">\uc0\u51452 \u44036 </button>\
+<button class="rank-tab" onclick="switchTab('monthly')" id="tab-monthly">\uc0\u50900 \u44036 </button>\
+<button class="rank-tab" onclick="switchTab('total')" id="tab-total">\uc0\u45572 \u51201 </button>\
+</div>\
+<div class="rank-list" id="rankingList"></div>\
+<h2 style="margin-top:30px; font-size:1.2em;">\uc0\u55357 \u56545  \u49892 \u49884 \u44036  \u54876 \u46041 </h2>\
+<div id="activityFeed" style="font-size:0.9em; color:#555; max-height:250px; overflow-y:auto;"></div>\
+</div>\
+</div>\
+\
+<div class="admin-section">\
+<h3 style="margin-bottom:10px; color:#555;">\uc0\u55357 \u57056 \u65039  \u50868 \u50689 \u51652  \u47700 \u45684 </h3>\
+<button class="admin-btn" style="background:#5c6bc0; color:white;" onclick="adminReset('weekly')">\uc0\u51452 \u44036  \u52488 \u44592 \u54868 </button>\
+<button class="admin-btn" style="background:#3949ab; color:white;" onclick="adminReset('monthly')">\uc0\u50900 \u44036  \u52488 \u44592 \u54868 </button>\
+<button class="admin-btn" style="background:#d32f2f; color:white;" onclick="adminReset('all')">\uc0\u55357 \u56448  \u49884 \u51596  \u50756 \u51204  \u52488 \u44592 \u54868 </button>\
+<button class="admin-btn" style="background:#4caf50; color:white; margin-top:10px;" onclick="downloadBackupData()">\uc0\u55357 \u56549  \u45936 \u51060 \u53552  \u48177 \u50629  (\u45796 \u50868 \u47196 \u46300 )</button>\
+</div>\
+</div>\
+\
+<div class="modal-overlay" id="guideModal">\
+<div class="modal-card">\
+<span class="close-modal" onclick="closeGuide()">&times;</span>\
+<div class="notice-title">\uc0\u47560 \u49828 \u53552  \u47560 \u51064 \u46300  42\u44592  \u44032 \u52824  \u53664 \u53360  GAME</div>\
+<ul class="notice-list">\
+<li><strong>\uc0\u53664 \u53360  \u48156 \u54665  \u44060 \u49884 :</strong> 2025.11.25(\u54868 ) 00:00 ~</li>\
+<li><strong>\uc0\u44592 \u50668  \u49692 \u50948 :</strong> \u51452 \u44036 , \u50900 \u44036 , \u45572 \u51201  (\u49892 \u49884 \u44036  \u48152 \u50689 )</li>\
+<li><strong>\uc0\u54596 \u49688  \u48120 \u49496 :</strong> \u44032 \u52824  \u51064 \u51221  \u53664 \u53360  \u48156 \u54665 \u54616 \u44592 <br> - \u52572 \u49548 : 1\u51068  5\u47564 \u50896  / 1\u51452  35\u47564 \u50896  \u51060 \u49345 </li>\
+<li><strong>\uc0\u49884 \u51596  \u47785 \u54364 :</strong> \u47560 \u49828 \u53552  \u47560 \u51064 \u46300  42\u44592  \u49373 \u53468 \u44228  \u53685 \u54868 \u47049  3\u52380 \u47564  \u50896  \u51060 \u49345  \u45804 \u49457 ! \u55357 \u56960 </li>\
+<li>\uc0\u48155 \u51008  \u53664 \u53360 \u51008  "\u44048 \u49324 \u55176  \u48155 \u44592 " \u48260 \u53948 \u51012  \u45580 \u47084  \u49688 \u47161 \u54616 \u49464 \u50836 !</li>\
+</ul>\
+<div style="text-align:center; margin-top:30px;">\
+<button class="btn btn-primary" onclick="closeGuide()" style="padding:15px 30px; font-size:1.1em;">\uc0\u54869 \u51064 \u54664 \u49845 \u45768 \u45796 ! Game Start \u55357 \u56613 </button>\
+</div>\
+</div>\
+</div>\
+\
+<script>\
+// \uc0\u9888 \u65039  \u51452 \u51032 : \u48176 \u54252  \u49884  \u51060  \u44050 \u51012  \u49892 \u51228  Supabase \u54532 \u47196 \u51229 \u53944  \u51221 \u48372 \u47196  \u44368 \u52404 \u54644 \u50556  \u54633 \u45768 \u45796 !\
+const SUPABASE_URL = 'https://mastermind42-project.supabase.co'; // \uc0\u51076 \u51032 \u47196  \u48320 \u44221 \u46108  URL\
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.mastermind-public-key-for-42-token'; // \uc0\u51076 \u51032 \u47196  \u48320 \u44221 \u46108  \u44277 \u44060  \u53412 \
+\
+const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);\
+\
+let currentUser = null;\
+let allUsers = [];\
+let currentRankType = 'weekly';\
+let selectedAmt = 0;\
+let isAdminMode = false;\
+\
+const levels = [\
+\{ min: 0, name: '\uc0\u49352 \u49913 ', emoji: '\u55356 \u57137 ' \},\
+\{ min: 100, name: '\uc0\u49457 \u51109 ', emoji: '\u55356 \u57151 ' \},\
+\{ min: 300, name: '\uc0\u49689 \u47144 ', emoji: '\u55356 \u57139 ' \},\
+\{ min: 500, name: '\uc0\u51204 \u47928 ', emoji: '\u55357 \u56508 ' \},\
+\{ min: 1000, name: '\uc0\u47560 \u49828 \u53552 ', emoji: '\u55357 \u56401 ' \}\
+];\
+\
+async function init() \{\
+await fetchUsers();\
+setupRealtime();\
+const savedId = localStorage.getItem('ag43_user_id'); // \uc0\u53412 \u45716  \u50976 \u51648 \
+if (savedId) \{\
+const user = allUsers.find(u => u.user_id === savedId);\
+if (user) \{\
+tempUser = user;\
+startGame(false);\
+\} else \{\
+document.getElementById('loginScreen').style.display = 'flex';\
+\}\
+\} else \{\
+document.getElementById('loginScreen').style.display = 'flex';\
+\}\
+\}\
+\
+function setupRealtime() \{\
+supabase.channel('public:user_data').on('postgres_changes', \{ event: '*', schema: 'public', table: 'user_data' \}, () => \{\
+fetchUsers(true);\
+\}).subscribe();\
+supabase.channel('public:activities').on('postgres_changes', \{ event: '*', schema: 'public', table: 'activities' \}, (payload) => \{\
+loadActivities();\
+if (payload.eventType === 'INSERT') \{\
+if (currentUser && (payload.new.user_id === currentUser.user_id || payload.new.message.includes(currentUser.name))) \{\
+loadMyData();\
+\}\
+\}\
+\}).subscribe();\
+\}\
+\
+async function fetchUsers(silent = false) \{\
+const \{ data, error \} = await supabase.from('user_data').select('*');\
+if (error) \{ console.error(error); return; \}\
+allUsers = data;\
+if (!silent) renderUserSelection();\
+renderRanking(); renderDropdown(); updateEcosystem();\
+if (currentUser) \{\
+const updatedMe = allUsers.find(u => u.user_id === currentUser.user_id);\
+if (updatedMe) \{ currentUser = updatedMe; updateMyUI(); \}\
+\}\
+\}\
+\
+function renderUserSelection() \{\
+const grid = document.getElementById('userGrid');\
+grid.innerHTML = '';\
+allUsers.sort((a,b) => a.name.localeCompare(b.name)).forEach(u => \{\
+const deleteBtn = isAdminMode ? `<div class="delete-btn" onclick="deleteUser('$\{u.user_id\}', '$\{u.name\}'); event.stopPropagation();">X</div>` : '';\
+\
+const div = document.createElement('div');\
+div.className = 'user-select-card';\
+if(isAdminMode) div.style.border = "2px solid #ff9800";\
+\
+div.innerHTML = `$\{deleteBtn\}<div style="font-size:1.2em; font-weight:bold;">$\{u.name\}</div><div style="font-size:0.8em; color:#666;">$\{u.product\}</div>`;\
+\
+div.onclick = () => \{\
+if(isAdminMode) editUser(u.user_id, u.name, u.product);\
+else selectLoginUser(u);\
+\};\
+grid.appendChild(div);\
+\});\
+\}\
+\
+let tempUser = null;\
+function selectLoginUser(user) \{\
+tempUser = user;\
+document.querySelectorAll('.user-select-card').forEach(el => el.classList.remove('selected'));\
+event.currentTarget.classList.add('selected');\
+const btn = document.getElementById('startBtn');\
+btn.disabled = false;\
+btn.innerText = `[$\{user.name\}] \uc0\u45784 \u51004 \u47196  \u49884 \u51089 \u54616 \u44592 `;\
+\}\
+\
+function startGame(showGuide = true) \{\
+if (!tempUser) return;\
+currentUser = tempUser;\
+localStorage.setItem('ag43_user_id', currentUser.user_id);\
+document.getElementById('loginScreen').style.display = 'none';\
+document.getElementById('gameScreen').style.display = 'block';\
+loadMyData(); loadActivities();\
+if(showGuide) openGuide();\
+\}\
+\
+function logout() \{\
+if(confirm("\uc0\u47196 \u44536 \u50500 \u50883  \u54616 \u49884 \u44192 \u49845 \u45768 \u44620 ?")) \{\
+localStorage.removeItem('ag43_user_id');\
+location.reload();\
+\}\
+\}\
+\
+async function loadMyData() \{\
+const \{ data: pendings \} = await supabase.from('pending_tokens').select('*').eq('to_user_id', currentUser.user_id);\
+const totalPending = pendings.reduce((sum, item) => sum + item.amount, 0);\
+document.getElementById('pendingAmount').innerText = `$\{totalPending\}\uc0\u47564 \u50896 `;\
+document.getElementById('receiveBtn').disabled = totalPending === 0;\
+const listDiv = document.getElementById('pendingList');\
+listDiv.innerHTML = pendings.map(p => `<div>\'95 $\{p.from_name\}\uc0\u45784 : $\{p.amount\}\u47564 \u50896  "$\{p.note\}"</div>`).join('');\
+updateMyUI();\
+\}\
+\
+function updateMyUI() \{\
+if (!currentUser) return;\
+const score = currentUser.received || 0;\
+let myLvl = levels[0];\
+let nextScore = 100;\
+for (let i = 0; i < levels.length; i++) \{\
+if (score >= levels[i].min) \{ myLvl = levels[i]; nextScore = levels[i+1] ? levels[i+1].min : score; \}\
+\}\
+document.getElementById('myEmoji').innerText = myLvl.emoji;\
+document.getElementById('myName').innerText = currentUser.name;\
+document.getElementById('myLevel').innerText = `Lv.$\{levels.indexOf(myLvl)+1\} $\{myLvl.name\}`;\
+const progress = Math.min(100, (score / nextScore) * 100);\
+document.getElementById('expBar').style.width = `$\{progress\}%`;\
+document.getElementById('nextLevelText').innerText = `\uc0\u45796 \u51020  \u47112 \u48296 \u44620 \u51648  $\{nextScore - score\}\u47564 \u50896 `;\
+\
+const dailyGoal = 5; const weeklyGoal = 35; // \uc0\u49688 \u51221 \u46108  \u44050 \
+const dailyProg = Math.min(100, ((currentUser.daily_given || 0) / dailyGoal) * 100);\
+const weeklyProg = Math.min(100, ((currentUser.weekly_given || 0) / weeklyGoal) * 100);\
+document.getElementById('dailyBar').style.width = `$\{dailyProg\}%`;\
+document.getElementById('dailyText').innerText = `$\{currentUser.daily_given || 0\}\uc0\u47564  / $\{dailyGoal\}\u47564 `;\
+document.getElementById('weeklyBar').style.width = `$\{weeklyProg\}%`;\
+document.getElementById('weeklyText').innerText = `$\{currentUser.weekly_given || 0\}\uc0\u47564  / $\{weeklyGoal\}\u47564 `;\
+\}\
+\
+function updateEcosystem() \{\
+const total = allUsers.reduce((sum, u) => sum + (u.received || 0), 0);\
+document.getElementById('totalEcosystem').innerText = `$\{total.toLocaleString()\}\uc0\u47564 \u50896 `;\
+const target = 3000; // 3\uc0\u52380 \u47564  \u50896  (3000\u47564 \u50896 )\
+const remain = target - total;\
+document.getElementById('remainTarget').innerText = remain > 0 ? remain.toLocaleString() : "\uc0\u45804 \u49457  \u50756 \u47308 ! \u55356 \u57225 ";\
+\}\
+\
+async function issueToken(e) \{\
+e.preventDefault();\
+const targetId = document.getElementById('targetUserId').value;\
+const amount = parseInt(document.getElementById('customAmount').value) || selectedAmt;\
+const msg = document.getElementById('message').value;\
+if (!targetId || !amount) return alert("\uc0\u51221 \u48372 \u47484  \u51077 \u47141 \u54644 \u51452 \u49464 \u50836 !");\
+if (amount > 10) return alert("\uc0\u52572 \u45824  10\u47564 \u50896 \u44620 \u51648 \u47564  \u44032 \u45733 \u54633 \u45768 \u45796 !");\
+try \{\
+await supabase.from('pending_tokens').insert(\{ to_user_id: targetId, from_user_id: currentUser.user_id, from_name: currentUser.name, amount: amount, note: msg \});\
+const updates = \{ given: (currentUser.given || 0) + amount, weekly_given: (currentUser.weekly_given || 0) + amount, daily_given: (currentUser.daily_given || 0) + amount, monthly_given: (currentUser.monthly_given || 0) + amount \};\
+await supabase.from('user_data').update(updates).eq('user_id', currentUser.user_id);\
+const targetName = document.getElementById('targetName').innerText;\
+await supabase.from('activities').insert(\{ user_id: currentUser.user_id, message: `$\{currentUser.name\}\uc0\u45784 \u51060  $\{targetName\}\u45784 \u50640 \u44172  $\{amount\}\u47564 \u50896  \u48156 \u54665 ! "$\{msg\}"` \});\
+alert("\uc0\u48156 \u54665  \u50756 \u47308 ! \u55357 \u56960 "); document.getElementById('message').value = ''; document.getElementById('customAmount').value = ''; selectedAmt = 0; document.querySelectorAll('.amount-btn').forEach(b => b.classList.remove('selected'));\
+\} catch (err) \{ console.error(err); alert("\uc0\u50724 \u47448  \u48156 \u49373 "); \}\
+\}\
+\
+async function receiveAll() \{\
+if (!confirm("\uc0\u47784 \u46304  \u53664 \u53360 \u51012  \u49688 \u47161 \u54616 \u49884 \u44192 \u49845 \u45768 \u44620 ?")) return;\
+try \{\
+const \{ data: pendings \} = await supabase.from('pending_tokens').select('*').eq('to_user_id', currentUser.user_id);\
+const total = pendings.reduce((sum, p) => sum + p.amount, 0);\
+await supabase.from('pending_tokens').delete().eq('to_user_id', currentUser.user_id);\
+const updates = \{ received: (currentUser.received || 0) + total, weekly_received: (currentUser.weekly_received || 0) + total, daily_received: (currentUser.daily_received || 0) + total, monthly_received: (currentUser.monthly_received || 0) + total \};\
+await supabase.from('user_data').update(updates).eq('user_id', currentUser.user_id);\
+await supabase.from('activities').insert(\{ user_id: currentUser.user_id, message: `$\{currentUser.name\}\uc0\u45784 \u51060  $\{total\}\u47564 \u50896 \u51012  \u44048 \u49324 \u55176  \u49688 \u47161 \u54664 \u49845 \u45768 \u45796 ! \u55357 \u56496 ` \});\
+alert(`$\{total\}\uc0\u47564 \u50896  \u49688 \u47161  \u50756 \u47308 !`); loadMyData();\
+\} catch (err) \{ console.error(err); alert("\uc0\u50724 \u47448  \u48156 \u49373 "); \}\
+\}\
+\
+function toggleDropdown() \{ document.getElementById('userDropdown').classList.toggle('show'); \}\
+function renderDropdown() \{\
+const list = document.getElementById('userDropdown'); list.innerHTML = '';\
+allUsers.filter(u => u.user_id !== currentUser?.user_id).forEach(u => \{\
+const item = document.createElement('div'); item.className = 'dropdown-item';\
+item.innerHTML = `<b>$\{u.name\}</b> <span style="font-size:0.8em; color:#888;">$\{u.product\}</span>`;\
+item.onclick = () => \{ document.getElementById('targetUserId').value = u.user_id; document.getElementById('targetName').innerText = u.name; list.classList.remove('show'); \};\
+list.appendChild(item);\
+\});\
+\}\
+function selectAmount(amt) \{ selectedAmt = amt; document.getElementById('customAmount').value = ''; document.querySelectorAll('.amount-btn').forEach(b => b.classList.remove('selected')); event.target.classList.add('selected'); \}\
+function switchTab(type) \{ currentRankType = type; document.querySelectorAll('.rank-tab').forEach(b => b.classList.remove('active')); document.getElementById(`tab-$\{type\}`).classList.add('active'); renderRanking(); \}\
+\
+function renderRanking() \{\
+const list = document.getElementById('rankingList'); list.innerHTML = '';\
+let sortKey = 'received';\
+if (currentRankType === 'weekly') sortKey = 'weekly_received';\
+if (currentRankType === 'monthly') sortKey = 'monthly_received';\
+const sorted = [...allUsers].sort((a, b) => (b[sortKey] || 0) - (a[sortKey] || 0));\
+sorted.forEach((u, idx) => \{\
+const div = document.createElement('div'); div.className = 'rank-item';\
+let medal = idx + 1; if (idx === 0) medal = '\uc0\u55358 \u56647 '; if (idx === 1) medal = '\u55358 \u56648 '; if (idx === 2) medal = '\u55358 \u56649 ';\
+div.innerHTML = `<div style="display:flex; align-items:center;"><span class="rank-medal">$\{medal\}</span><div><div style="font-weight:bold;">$\{u.name\}</div><div style="font-size:0.8em; color:#888;">$\{u.product\}</div></div></div><div style="font-weight:bold; color:#1a237e;">$\{(u[sortKey] || 0).toLocaleString()\}\uc0\u47564 </div>`;\
+list.appendChild(div);\
+\});\
+\}\
+\
+async function loadActivities() \{\
+const \{ data \} = await supabase.from('activities').select('*').order('created_at', \{ ascending: false \}).limit(20);\
+const feed = document.getElementById('activityFeed'); feed.innerHTML = '';\
+if(data && data.length > 0) data.forEach(addActivityToFeed);\
+else feed.innerHTML = '<div style="text-align:center; padding:20px;">\uc0\u54876 \u46041  \u45236 \u50669 \u51060  \u50630 \u49845 \u45768 \u45796 .</div>';\
+\}\
+function addActivityToFeed(act) \{\
+const feed = document.getElementById('activityFeed');\
+if(feed.innerText.includes('\uc0\u54876 \u46041  \u45236 \u50669 \u51060  \u50630 \u49845 \u45768 \u45796 ')) feed.innerHTML = '';\
+const div = document.createElement('div'); div.style.padding = '8px 0'; div.style.borderBottom = '1px dashed #eee';\
+const time = new Date(act.created_at).toLocaleTimeString([], \{hour: '2-digit', minute:'2-digit'\});\
+div.innerHTML = `<span style="color:#999; margin-right:5px;">[$\{time\}]</span> $\{act.message\}`;\
+feed.prepend(div);\
+\}\
+\
+function toggleRegister() \{ const list = document.getElementById('userListArea'); const reg = document.getElementById('registerArea'); if (list.style.display === 'none') \{ list.style.display = 'block'; reg.style.display = 'none'; \} else \{ list.style.display = 'none'; reg.style.display = 'block'; \} \}\
+async function registerUser() \{\
+const name = document.getElementById('regName').value; const product = document.getElementById('regProduct').value;\
+if (!name || !product) return alert("\uc0\u51221 \u48372 \u47484  \u51077 \u47141 \u54644 \u51452 \u49464 \u50836 .");\
+const newId = 'user_' + Date.now();\
+await supabase.from('user_data').insert(\{ user_id: newId, name, product \});\
+alert("\uc0\u46321 \u47197  \u50756 \u47308 !"); toggleRegister(); fetchUsers();\
+\}\
+\
+function openGuide() \{ document.getElementById('guideModal').style.display = 'flex'; \}\
+function closeGuide() \{ document.getElementById('guideModal').style.display = 'none'; \}\
+\
+// \uc0\u44288 \u47532 \u51088  \u44592 \u45733 \
+function toggleAdminMode() \{\
+isAdminMode = !isAdminMode;\
+const btn = document.getElementById('adminToggleBtn');\
+if(isAdminMode) \{ btn.innerText = "\uc0\u9989  \u50756 \u47308 "; btn.classList.add('active'); \}\
+else \{ btn.innerText = "\uc0\u9881 \u65039  \u44288 \u47532 "; btn.classList.remove('active'); \}\
+renderUserSelection();\
+\}\
+\
+async function deleteUser(id, name) \{\
+if(!confirm(`\uc0\u51221 \u47568 \u47196  $\{name\} \u45784 \u51012  \u49325 \u51228 \u54616 \u49884 \u44192 \u49845 \u45768 \u44620 ?`)) return;\
+// \uc0\u55357 \u56613  2\u52264  \u48708 \u48128 \u48264 \u54840  \u54869 \u51064 \
+const pw = prompt(`[$\{name\}] \uc0\u45784 \u51012  \u50689 \u44396  \u49325 \u51228 \u54616 \u47140 \u47732  \u44288 \u47532 \u51088  \u48708 \u48128 \u48264 \u54840 \u47484  \u51077 \u47141 \u54616 \u49464 \u50836 :`);\
+if(pw !== 'mastermind42') \{ alert("\uc0\u48708 \u48128 \u48264 \u54840 \u44032  \u53952 \u47160 \u49845 \u45768 \u45796 . \u49325 \u51228  \u52712 \u49548 \u46120 ."); return; \} // \u47560 \u49828 \u53552  \u48708 \u48128 \u48264 \u54840  \u51201 \u50857 \
+\
+await supabase.from('user_data').delete().eq('user_id', id);\
+await supabase.from('pending_tokens').delete().eq('to_user_id', id);\
+alert("\uc0\u49325 \u51228 \u46104 \u50632 \u49845 \u45768 \u45796 ."); fetchUsers();\
+\}\
+\
+// \uc0\u55357 \u56613  \u51221 \u48372  \u49688 \u51221  \u44592 \u45733 \
+async function editUser(id, oldName, oldProd) \{\
+const newName = prompt("\uc0\u51060 \u47492  \u49688 \u51221 :", oldName); if(newName===null) return;\
+const newProd = prompt("\uc0\u51649 \u50629  \u49688 \u51221 :", oldProd); if(newProd===null) return;\
+await supabase.from('user_data').update(\{name:newName, product:newProd\}).eq('user_id', id);\
+alert("\uc0\u49688 \u51221 \u46104 \u50632 \u49845 \u45768 \u45796 ."); fetchUsers();\
+\}\
+\
+async function adminReset(type) \{\
+let pw = "";\
+if(type === 'all') \{\
+pw = prompt("\uc0\u55357 \u56448  \u49884 \u51596  \u50756 \u51204  \u52488 \u44592 \u54868  \u48708 \u48128 \u48264 \u54840 \u47484  \u51077 \u47141 \u54616 \u49464 \u50836 :");\
+if(pw !== 'mastermind42') return alert("\uc0\u48708 \u48264  \u53952 \u47548 "); // \u47560 \u49828 \u53552  \u48708 \u48128 \u48264 \u54840  \u51201 \u50857 \
+\} else \{\
+pw = prompt("\uc0\u44288 \u47532 \u51088  \u48708 \u48128 \u48264 \u54840 \u47484  \u51077 \u47141 \u54616 \u49464 \u50836 :");\
+if(pw !== 'mastermind') return alert("\uc0\u48708 \u48264  \u53952 \u47548 "); // \u51068 \u48152  \u44288 \u47532 \u51088  \u48708 \u48128 \u48264 \u54840  \u51201 \u50857 \
+\}\
+\
+if (!confirm(`\uc0\u51221 \u47568 \u47196  [$\{type\}] \u45936 \u51060 \u53552 \u47484  \u52488 \u44592 \u54868 \u54616 \u49884 \u44192 \u49845 \u45768 \u44620 ?`)) return;\
+\
+let updates = \{\};\
+if (type === 'weekly') updates = \{ weekly_received: 0, weekly_given: 0, daily_received: 0, daily_given: 0 \};\
+else if (type === 'monthly') updates = \{ monthly_received: 0, monthly_given: 0 \};\
+else if (type === 'all') updates = \{ received: 0, given: 0, weekly_received: 0, weekly_given: 0, monthly_received: 0, monthly_given: 0, daily_received: 0, daily_given: 0 \};\
+\
+await supabase.from('user_data').update(updates).neq('user_id', 'xxxx');\
+if(type === 'all') \{\
+await supabase.from('pending_tokens').delete().neq('id', 0);\
+await supabase.from('activities').delete().neq('id', 0);\
+document.getElementById('activityFeed').innerHTML = '<div style="text-align:center; padding:20px;">\uc0\u54876 \u46041  \u45236 \u50669 \u51060  \u50630 \u49845 \u45768 \u45796 .</div>';\
+\}\
+\
+// \uc0\u55357 \u56613  \u51593 \u49884  \u44172 \u51060 \u51648  \u52488 \u44592 \u54868  (\u45236  \u54868 \u47732 )\
+if (currentUser) \{\
+if(type === 'weekly') \{\
+currentUser.weekly_given = 0; currentUser.daily_given = 0;\
+\} else if(type === 'monthly') \{\
+currentUser.monthly_given = 0;\
+\} else if(type === 'all') \{\
+currentUser.received=0; currentUser.given=0;\
+currentUser.weekly_given=0; currentUser.daily_given=0;\
+\}\
+updateMyUI();\
+\}\
+\
+alert("\uc0\u52488 \u44592 \u54868  \u50756 \u47308 "); fetchUsers();\
+\}\
+\
+// \uc0\u55357 \u56613  \u45936 \u51060 \u53552  \u48177 \u50629  \u44592 \u45733 \
+async function downloadBackupData() \{\
+const pw = prompt("\uc0\u44288 \u47532 \u51088  \u48708 \u48128 \u48264 \u54840 \u47484  \u51077 \u47141 \u54616 \u49464 \u50836 :");\
+if (pw !== 'mastermind42') return alert("\uc0\u48708 \u48264  \u53952 \u47548 "); // \u47560 \u49828 \u53552  \u48708 \u48128 \u48264 \u54840  \u51201 \u50857 \
+\
+const \{ data: users \} = await supabase.from('user_data').select('*');\
+const \{ data: pendings \} = await supabase.from('pending_tokens').select('*');\
+const \{ data: activities \} = await supabase.from('activities').select('*');\
+\
+const backupData = \{ users, pendings, activities, date: new Date().toISOString() \};\
+const blob = new Blob([JSON.stringify(backupData, null, 2)], \{ type: "application/json" \});\
+const url = URL.createObjectURL(blob);\
+\
+const a = document.createElement('a');\
+a.href = url;\
+a.download = `Mastermind42_Backup_$\{new Date().toISOString().slice(0,10)\}.json`;\
+a.click();\
+URL.revokeObjectURL(url);\
+\}\
+\
+init();\
+</script>\
+</body>\
+</html>}
